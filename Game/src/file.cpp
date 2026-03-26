@@ -7,7 +7,7 @@
 
 File::File(const char* path)
 {
-	_filePath = path;
+	this->_filePath = path;
 }
 
 File::~File()

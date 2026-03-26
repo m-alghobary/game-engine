@@ -11,50 +11,50 @@
 
 Shader::Shader(const char* vtFilePath, const char* fgFilePath)
 {
-	id = create_program(vtFilePath, fgFilePath);
+	this->id = create_program(vtFilePath, fgFilePath);
 	init_uniforms();
 }
 
 Shader::~Shader()
 {
-	glDeleteProgram(id);
+	glDeleteProgram(this->id);
 }
 
 void Shader::activate()
 {
-	glUseProgram(id);
-	if (!is_active) is_active = true;
+	glUseProgram(this->id);
+	if (!this->_is_active) this->_is_active = true;
 }
 
 void Shader::set_uniform_1i(std::string name, int value)
 {
-	if (!is_active) activate();
+	if (!this->_is_active) activate();
 
-	GLuint location = uniforms.at(name);
+	GLuint location = this->_uniforms.at(name);
 	glUniform1i(location, value);
 }
 
 void Shader::set_uniform_1f(std::string name, float value)
 {
-	if (!is_active) activate();
+	if (!this->_is_active) activate();
 
-	GLuint location = uniforms.at(name);
+	GLuint location = this->_uniforms.at(name);
 	glUniform1f(location, value);
 }
 
 void Shader::set_uniform_2f(std::string name, float value1, float value2)
 {
-	if (!is_active) activate();
+	if (!this->_is_active) activate();
 
-	GLuint location = uniforms.at(name);
+	GLuint location = this->_uniforms.at(name);
 	glUniform2f(location, value1, value2);
 }
 
 void Shader::set_uniform_4m(std::string name, glm::mat4 mat)
 {
-	if (!is_active) activate();
+	if (!this->_is_active) activate();
 
-	GLuint location = uniforms.at(name);
+	GLuint location = this->_uniforms.at(name);
 	glUniformMatrix4fv(location, 1, GL_FALSE, &mat[0][0]);
 }
 
@@ -120,16 +120,16 @@ GLuint Shader::compile_shader(const char* filePath, GLenum type)
 void Shader::init_uniforms()
 {
 	GLint uniformCount;
-	glGetProgramiv(id, GL_ACTIVE_UNIFORMS, &uniformCount);
+	glGetProgramiv(this->id, GL_ACTIVE_UNIFORMS, &uniformCount);
 
 	for (int i = 0; i < uniformCount; i++) {
 		GLsizei length = -1, size = -1;
 		GLenum type = 0;
 
 		char name[256];
-		glGetActiveUniform(id, (GLuint)i, sizeof(name) - 1, &length, &size, &type, name);
+		glGetActiveUniform(this->id, (GLuint)i, sizeof(name) - 1, &length, &size, &type, name);
 
-		GLuint location = glGetUniformLocation(id, name);
-		uniforms[name] = location;
+		GLuint location = glGetUniformLocation(this->id, name);
+		this->_uniforms[name] = location;
 	}
 }

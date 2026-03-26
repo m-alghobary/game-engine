@@ -9,15 +9,43 @@
 #include "shader.h"
 #include "texture.h"
 #include "model.h"
+#include "camera.h"
 
 #define WIDTH 1280
 #define HEIGHT 720 
 
-void resize_callback(GLFWwindow* window, int width, int height)
+// timing
+float deltaTime = 0.0f;	// time between current frame and last frame
+float lastFrame = 0.0f;
+
+Camera camera(glm::vec3(0.0f, 0.0f, 5.0f), glm::vec3(0.0f, 0.0f, -1.0f));
+
+// start mouse at center.
+float lastX = WIDTH / 2.0f;
+float lastY = HEIGHT / 2.0f;
+bool firstMouseMove = true;
+float sensitivity = 0.05f;
+
+void mouse_callback(GLFWwindow* window, double xpos, double ypos)
 {
-    // make sure the viewport matches the new window dimensions; note that width and
-    // height will be significantly larger than specified on retina displays.
-    glViewport(0, 0, width, height);
+    float x = static_cast<float>(xpos);
+    float y = static_cast<float>(ypos);
+
+    if (firstMouseMove) 
+    {
+        lastX = x;
+        lastY = y;
+        firstMouseMove = false;
+    }
+
+    float xOffset = x - lastX;
+    // reversed since y-coordinates go from bottom to top
+    float yOffset = lastY - y;
+
+    lastX = x;
+    lastY = y;
+
+    camera.look_at(xOffset * sensitivity, yOffset * sensitivity);
 }
 
 void process_inputs(GLFWwindow* window)
@@ -26,6 +54,26 @@ void process_inputs(GLFWwindow* window)
     {
         glfwSetWindowShouldClose(window, 1);
     }
+
+    // Camera movement
+    if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS)
+        camera.move(CAM_FORWARD, deltaTime);
+
+    if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS)
+        camera.move(CAM_BACKWARD, deltaTime);
+
+    if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS)
+        camera.move(CAM_LEFT, deltaTime);
+
+    if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS)
+        camera.move(CAM_RIGHT, deltaTime);
+}
+
+void resize_callback(GLFWwindow* window, int width, int height)
+{
+    // make sure the viewport matches the new window dimensions; note that width and
+    // height will be significantly larger than specified on retina displays.
+    glViewport(0, 0, width, height);
 }
 
 int main() {
@@ -33,6 +81,10 @@ int main() {
         std::cout << "Failed to init GLFW\n";
         return -1;
     }
+    
+    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
+    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 5);
+    glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 
     GLFWwindow* window = glfwCreateWindow(WIDTH, HEIGHT, "Game", NULL, NULL);
     if (!window) {
@@ -42,6 +94,9 @@ int main() {
 
     glfwMakeContextCurrent(window);
     glfwSetFramebufferSizeCallback(window, resize_callback);
+    glfwSetCursorPosCallback(window, mouse_callback);
+    // disable mouse cursor.
+    glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 
     if (!gladLoadGL()) {
         std::cout << "Failed to init GLAD\n";
@@ -57,18 +112,22 @@ int main() {
     Model cube("resources/models/cube.mdl");
     cube.bind();
 
-    glm::mat4 projection = glm::mat4(1.0f);
-    projection = glm::perspective(glm::radians(45.0f), (float)WIDTH / (float)HEIGHT, 0.1f, 100.0f);
+    glm::mat4 projection = camera.get_projection(WIDTH, HEIGHT);
     shader.set_uniform_4m("projection", projection);
 
     while (!glfwWindowShouldClose(window)) {
+        // per-frame time logic
+        // --------------------
+        float currentFrame = static_cast<float>(glfwGetTime());
+        deltaTime = currentFrame - lastFrame;
+        lastFrame = currentFrame;
+
         process_inputs(window);
 
         glClearColor(0.8f, 0.2f, 0.4f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-        glm::mat4 view = glm::mat4(1.0f); // make sure to initialize matrix to identity matrix first
-        view = glm::translate(view, glm::vec3(0.0f, 0.0f, -3.0f));
+        glm::mat4 view = camera.get_view();
         shader.set_uniform_4m("view", view);
 
         glBindVertexArray(cube.va);

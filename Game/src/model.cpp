@@ -47,12 +47,13 @@ Model::Model(const char* filePath)
 
 Model::~Model()
 {
+	glDeleteVertexArrays(1, &this->va);
 }
 
 void Model::bind()
 {
-	glGenVertexArrays(1, &va);
-	glBindVertexArray(va);
+	glGenVertexArrays(1, &this->va);
+	glBindVertexArray(this->va);
 
 	// position
 	uint32_t vb;

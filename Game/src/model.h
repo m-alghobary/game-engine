@@ -13,7 +13,7 @@ public:
 
 	void bind();
 
-	GLuint va;
+	GLuint va = 0;
 	std::vector<float> vertices;
 	std::vector<float> textCoords;
 private:
