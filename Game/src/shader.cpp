@@ -7,6 +7,7 @@
 #include <string>
 
 #include "shader.h"
+#include "file.h"
 
 Shader::Shader(const char* vtFilePath, const char* fgFilePath)
 {
@@ -93,9 +94,8 @@ GLuint Shader::create_program(const char* vtFilePath, const char* fgFilePath)
 
 GLuint Shader::compile_shader(const char* filePath, GLenum type)
 {
-	std::optional<std::string> result = load_source(filePath);
+	std::optional<std::string> result = File(filePath).read();
 	if (!result.has_value()) {
-		std::cerr << "ERROR::SHADER::compile_shader: Could not open the file: (" << filePath << ")" << std::endl;
 		return 0;
 	}
 
@@ -115,31 +115,6 @@ GLuint Shader::compile_shader(const char* filePath, GLenum type)
 	}
 
 	return shaderId;
-}
-
-std::optional<std::string> Shader::load_source(const char* path)
-{
-	std::ifstream file(path, std::ios::in | std::ios::binary | std::ios::ate);
-
-	if (!file.is_open())
-	{
-		std::cerr << "ERROR::SHADER::laod_source: Could not open the file: ("<< path << ")" << std::endl;
-		return std::nullopt;
-	}
-
-	// get the file size.
-	std::streamsize size = file.tellg();
-	file.seekg(0, std::ios::beg);
-
-	std::string contents;
-	if (size > 0) {
-		contents.resize(static_cast<std::size_t>(size));
-		if (!file.read(&contents[0], size)) {
-			return std::nullopt;
-		}
-	}
-
-	return contents;
 }
 
 void Shader::init_uniforms()

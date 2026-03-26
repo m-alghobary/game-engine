@@ -23,6 +23,5 @@ public:
 private:
 	GLuint create_program(const char* vtFilePath, const char* fgFilePath);
 	GLuint compile_shader(const char* filePath, GLenum type);
-	std::optional<std::string> load_source(const char* path);
 	void init_uniforms();
 };
