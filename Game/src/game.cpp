@@ -1,5 +1,7 @@
-#include "game.h"
 #include <iostream>
+
+#include "game.h"
+#include "app.h"
 
 Game::Game()
     : _camera(glm::vec3(0.0f, 0.0f, 5.0f), glm::vec3(0.0f, 0.0f, -1.0f)) {
@@ -7,11 +9,13 @@ Game::Game()
 
 Game::~Game() {}
 
-bool Game::init(GLFWwindow* window) {
-    int width, height;
-    glfwGetFramebufferSize(window, &width, &height);
-    _lastX = width / 2.0f;
-    _lastY = height / 2.0f;
+bool Game::init(App& app) {
+    int width = app.get_width();
+    int height = app.get_height();
+    _lastX = (float)width / 2.0f;
+    _lastY = (float)height / 2.0f;
+
+    app.disable_cursor();
 
     // Load Resources
     _shader = std::make_unique<Shader>("shaders/vertex.glsl", "shaders/fragment.glsl");
@@ -85,7 +89,6 @@ void Game::on_mouse_move(double xpos, double ypos) {
 }
 
 void Game::on_resize(int width, int height) {
-    glViewport(0, 0, width, height);
     if (_shader) {
         glm::mat4 projection = _camera.get_projection((float)width, (float)height);
         _shader->activate();

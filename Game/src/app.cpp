@@ -30,7 +30,6 @@ bool App::init() {
 
     glfwSetFramebufferSizeCallback(_window, resize_callback_static);
     glfwSetCursorPosCallback(_window, mouse_callback_static);
-    glfwSetInputMode(_window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 
     if (!gladLoadGL()) {
         std::cerr << "Failed to init GLAD\n";
@@ -43,8 +42,8 @@ bool App::init() {
 
 void App::run(std::unique_ptr<Game> game) {
     _game = std::move(game);
-    if (!_game || !_game->init(_window)) return;
-
+    if (!_game || !_game->init(*this)) return;
+    
     float lastFrame = 0.0f;
     while (!glfwWindowShouldClose(_window)) {
         float currentFrame = static_cast<float>(glfwGetTime());
@@ -60,6 +59,11 @@ void App::run(std::unique_ptr<Game> game) {
     }
 }
 
+void App::disable_cursor()
+{
+    glfwSetInputMode(_window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+}
+
 void App::mouse_callback_static(GLFWwindow* window, double xpos, double ypos) {
     App* app = static_cast<App*>(glfwGetWindowUserPointer(window));
     if (app && app->_game) {
@@ -69,7 +73,12 @@ void App::mouse_callback_static(GLFWwindow* window, double xpos, double ypos) {
 
 void App::resize_callback_static(GLFWwindow* window, int width, int height) {
     App* app = static_cast<App*>(glfwGetWindowUserPointer(window));
-    if (app && app->_game) {
-        app->_game->on_resize(width, height);
+    if (app) {
+        app->_width = width;
+        app->_height = height;
+        glViewport(0, 0, width, height);
+        if (app->_game) {
+            app->_game->on_resize(width, height);
+        }
     }
 }

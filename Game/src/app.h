@@ -16,6 +16,11 @@ public:
     bool init();
     void run(std::unique_ptr<Game> game);
 
+    void disable_cursor();
+    int get_width() const { return _width; }
+    int get_height() const { return _height; }
+    GLFWwindow* get_native_window() const { return _window; }
+
 private:
     static void mouse_callback_static(GLFWwindow* window, double xpos, double ypos);
     static void resize_callback_static(GLFWwindow* window, int width, int height);

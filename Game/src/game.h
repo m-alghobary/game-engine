@@ -12,12 +12,14 @@
 #include "model.h"
 #include "object.h"
 
+class App;
+
 class Game {
 public:
     Game();
     ~Game();
 
-    bool init(GLFWwindow* window);
+    bool init(App& app);
     void process_inputs(GLFWwindow* window, float dt);
     void update(float dt);
     void render();
