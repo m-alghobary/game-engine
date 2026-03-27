@@ -14,11 +14,11 @@ glm::mat4 Object::get_world_mat() const
 
 void Object::activate() const
 {
-	glBindVertexArray(this->_mesh.va);
+	glBindVertexArray(this->_mesh.get_vao());
 }
 
 void Object::draw() const
 {
-	glBindVertexArray(this->_mesh.va);
+	glBindVertexArray(this->_mesh.get_vao());
 	glDrawArrays(GL_TRIANGLES, 0, 36);
 }

@@ -10,14 +10,18 @@ class Shader
 public:
 	Shader(const char* vtFilePath, const char* fgFilePath);
 	~Shader();
-	
-	void activate();
-	void set_uniform_1i(std::string name, int value);
-	void set_uniform_1f(std::string name, float value);
-	void set_uniform_2f(std::string name, float value1, float value2);
-	void set_uniform_4m(std::string name, glm::mat4 mat);
 
-	void set_texture_unit(std::string name, GLuint texture, GLuint unit);
+	// Prevent copying
+	Shader(const Shader&) = delete;
+	Shader& operator=(const Shader&) = delete;
+
+	void activate();
+	void set_uniform_1i(const std::string& name, int value);
+	void set_uniform_1f(const std::string& name, float value);
+	void set_uniform_2f(const std::string& name, float value1, float value2);
+	void set_uniform_4m(const std::string& name, glm::mat4 mat);
+
+	void set_texture_unit(const std::string& name, GLuint texture, GLuint unit);
 
 	GLuint id;
 private:

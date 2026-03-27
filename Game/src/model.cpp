@@ -47,29 +47,30 @@ Model::Model(const char* filePath)
 
 Model::~Model()
 {
-	glDeleteVertexArrays(1, &this->va);
+	if (this->_va != 0) glDeleteVertexArrays(1, &this->_va);
+	if (this->_pos_vbo != 0) glDeleteBuffers(1, &this->_pos_vbo);
+	if (this->_tex_coord_tbo != 0) glDeleteBuffers(1, &this->_tex_coord_tbo);
 }
 
 void Model::bind()
 {
-	glGenVertexArrays(1, &this->va);
-	glBindVertexArray(this->va);
+	if (this->_va != 0) return;
+
+	glGenVertexArrays(1, &this->_va);
+	glBindVertexArray(this->_va);
 
 	// position
-	uint32_t vb;
-	glGenBuffers(1, &vb);
-	glBindBuffer(GL_ARRAY_BUFFER, vb);
-	glBufferData(GL_ARRAY_BUFFER, sizeof(float) * this->vertices.size(), &this->vertices[0], GL_STATIC_DRAW);
+	glGenBuffers(1, &this->_pos_vbo);
+	glBindBuffer(GL_ARRAY_BUFFER, this->_pos_vbo);
+	glBufferData(GL_ARRAY_BUFFER, sizeof(float) * this->vertices.size(), this->vertices.data(), GL_STATIC_DRAW);
 
 	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
 	glEnableVertexAttribArray(0);
-	glBindBuffer(GL_ARRAY_BUFFER, 0); // unbind.
 
 	// texture coord
-	uint32_t tb;
-	glGenBuffers(1, &tb);
-	glBindBuffer(GL_ARRAY_BUFFER, tb);
-	glBufferData(GL_ARRAY_BUFFER, sizeof(float) * this->textCoords.size(), &this->textCoords[0], GL_STATIC_DRAW);
+	glGenBuffers(1, &this->_tex_coord_tbo);
+	glBindBuffer(GL_ARRAY_BUFFER, this->_tex_coord_tbo);
+	glBufferData(GL_ARRAY_BUFFER, sizeof(float) * this->textCoords.size(), this->textCoords.data(), GL_STATIC_DRAW);
 
 	glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 2 * sizeof(float), (void*)0);
 	glEnableVertexAttribArray(1);

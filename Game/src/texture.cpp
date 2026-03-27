@@ -6,16 +6,14 @@
 
 Texture::Texture(const char* filePath, GLenum wrap, GLenum filter)
 {
+    stbi_set_flip_vertically_on_load(true);
     unsigned char* bytes = load_image(filePath);
     if (!bytes) {
         return;
     }
 
-    GLuint texture;
-    glGenTextures(1, &texture);
-    glBindTexture(GL_TEXTURE_2D, texture);
-
-    this->id = texture;
+    glGenTextures(1, &this->id);
+    glBindTexture(GL_TEXTURE_2D, this->id);
 
     // set the texture wrapping parameters
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, wrap);
@@ -26,7 +24,7 @@ Texture::Texture(const char* filePath, GLenum wrap, GLenum filter)
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, filter);
 
     // load image data into the texture.
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, this->width, this->height, 0, GL_RGB, GL_UNSIGNED_BYTE, bytes);
+    glTexImage2D(GL_TEXTURE_2D, 0, this->format, this->width, this->height, 0, this->format, GL_UNSIGNED_BYTE, bytes);
     glGenerateMipmap(GL_TEXTURE_2D);
 
     stbi_image_free(bytes);
@@ -49,6 +47,13 @@ unsigned char* Texture::load_image(const char* filePath)
     this->width = width;
     this->height = height;
     this->channels = channels;
+
+    GLenum format = GL_RGB;
+    if (this->channels == 1) format = GL_RED;
+    else if (this->channels == 3) format = GL_RGB;
+    else if (this->channels == 4) format = GL_RGBA;
+
+    this->format = format;
 
     return bytes;
 }

@@ -26,7 +26,7 @@ void Shader::activate()
 	if (!this->_is_active) this->_is_active = true;
 }
 
-void Shader::set_uniform_1i(std::string name, int value)
+void Shader::set_uniform_1i(const std::string& name, int value)
 {
 	if (!this->_is_active) activate();
 
@@ -34,7 +34,7 @@ void Shader::set_uniform_1i(std::string name, int value)
 	glUniform1i(location, value);
 }
 
-void Shader::set_uniform_1f(std::string name, float value)
+void Shader::set_uniform_1f(const std::string& name, float value)
 {
 	if (!this->_is_active) activate();
 
@@ -42,7 +42,7 @@ void Shader::set_uniform_1f(std::string name, float value)
 	glUniform1f(location, value);
 }
 
-void Shader::set_uniform_2f(std::string name, float value1, float value2)
+void Shader::set_uniform_2f(const std::string& name, float value1, float value2)
 {
 	if (!this->_is_active) activate();
 
@@ -50,7 +50,7 @@ void Shader::set_uniform_2f(std::string name, float value1, float value2)
 	glUniform2f(location, value1, value2);
 }
 
-void Shader::set_uniform_4m(std::string name, glm::mat4 mat)
+void Shader::set_uniform_4m(const std::string& name, glm::mat4 mat)
 {
 	if (!this->_is_active) activate();
 
@@ -58,7 +58,7 @@ void Shader::set_uniform_4m(std::string name, glm::mat4 mat)
 	glUniformMatrix4fv(location, 1, GL_FALSE, &mat[0][0]);
 }
 
-void Shader::set_texture_unit(std::string name, GLuint texture, GLuint unit)
+void Shader::set_texture_unit(const std::string& name, GLuint texture, GLuint unit)
 {
 	if (!this->_is_active) activate();
 
