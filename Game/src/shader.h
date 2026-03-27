@@ -20,6 +20,7 @@ public:
 	void set_uniform_1i(const std::string& name, int value);
 	void set_uniform_1f(const std::string& name, float value);
 	void set_uniform_2f(const std::string& name, float value1, float value2);
+	void set_uniform_3f(const std::string& name, float value1, float value2, float value3);
 	void set_uniform_4m(const std::string& name, glm::mat4 mat);
 
 	void set_texture_unit(const std::string& name, GLuint texture, GLuint unit);

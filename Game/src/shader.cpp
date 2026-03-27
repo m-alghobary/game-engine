@@ -50,6 +50,14 @@ void Shader::set_uniform_2f(const std::string& name, float value1, float value2)
 	glUniform2f(location, value1, value2);
 }
 
+void Shader::set_uniform_3f(const std::string& name, float value1, float value2, float value3)
+{
+	if (!this->_is_active) activate();
+
+	GLuint location = this->_uniforms.at(name);
+	glUniform3f(location, value1, value2, value3);
+}
+
 void Shader::set_uniform_4m(const std::string& name, glm::mat4 mat)
 {
 	if (!this->_is_active) activate();

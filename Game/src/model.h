@@ -20,10 +20,12 @@ public:
 
 	std::vector<float> vertices;
 	std::vector<float> textCoords;
-private:
+	std::vector<float> normals;
+	private:
 	float parse_value(std::string item);
 
 	GLuint _va = 0;
-	GLuint _pos_vbo = 0;
-	GLuint _tex_coord_tbo = 0;
-};
+	GLuint _vbo = 0;
+	GLuint _tbo = 0;
+	GLuint _nbo = 0;
+	};

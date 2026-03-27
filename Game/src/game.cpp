@@ -24,8 +24,8 @@ bool Game::init(App& app) {
     _cubeModel = std::make_unique<Model>("resources/models/cube.mdl");
 
     // Create Materials
-    _woodMaterial = std::make_unique<Material>(_shader.get(), _woodTexture.get());
-    _wallMaterial = std::make_unique<Material>(_shader.get(), _wallTexture.get());
+    _woodMaterial = std::make_unique<Material>(_shader.get(), _woodTexture.get(), glm::vec3(1.0f, 1.0f, 1.0f));
+    _wallMaterial = std::make_unique<Material>(_shader.get(), _wallTexture.get(), glm::vec3(0.8f, 0.8f, 1.0f));
 
     // Create Objects
     _objects.emplace_back(*_cubeModel, *_woodMaterial, glm::vec3(0.0f, 0.0f, 0.0f));
@@ -56,11 +56,16 @@ void Game::update(float dt) {
 }
 
 void Game::render() {
-    glClearColor(0.8f, 0.2f, 0.4f, 1.0f);
+    glClearColor(0.1f, 0.1f, 0.15f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
     // Global uniforms (view) set once per frame
     _shader->activate();
+    
+    // Set Lighting
+    _shader->set_uniform_3f("uLightPos", 2.0f, 4.0f, 5.0f);
+    _shader->set_uniform_3f("uLightColor", 1.0f, 1.0f, 1.0f);
+
     glm::mat4 view = _camera.get_view();
     _shader->set_uniform_4m("view", view);
 
