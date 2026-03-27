@@ -1,7 +1,7 @@
 #include "object.h"
 
-Object::Object(Model& mesh, Texture* texture, glm::vec3 position)
-	: _mesh(mesh), _texture(texture), _position(position)
+Object::Object(Model& mesh, Material& material, glm::vec3 position)
+	: _mesh(mesh), _material(material), _position(position)
 {
 	_mesh.bind();
 }
@@ -12,13 +12,15 @@ glm::mat4 Object::get_world_mat() const
 	return glm::translate(model, this->_position);
 }
 
-void Object::activate() const
-{
-	glBindVertexArray(this->_mesh.get_vao());
-}
-
 void Object::draw() const
 {
+	// 1. Apply material (shader + texture)
+	this->_material.apply();
+
+	// 2. Set the unique model matrix for this object
+	this->_material.shader->set_uniform_4m("model", this->get_world_mat());
+
+	// 3. Draw the mesh
 	glBindVertexArray(this->_mesh.get_vao());
 	glDrawArrays(GL_TRIANGLES, 0, 36);
 }

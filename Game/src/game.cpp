@@ -23,9 +23,13 @@ bool Game::init(App& app) {
     _wallTexture = std::make_unique<Texture>("resources/images/wall.jpg", GL_REPEAT, GL_LINEAR);
     _cubeModel = std::make_unique<Model>("resources/models/cube.mdl");
 
+    // Create Materials
+    _woodMaterial = std::make_unique<Material>(_shader.get(), _woodTexture.get());
+    _wallMaterial = std::make_unique<Material>(_shader.get(), _wallTexture.get());
+
     // Create Objects
-    _objects.emplace_back(*_cubeModel, _woodTexture.get(), glm::vec3(0.0f, 0.0f, 0.0f));
-    _objects.emplace_back(*_cubeModel, _wallTexture.get(), glm::vec3(2.0f, 0.0f, -2.0f));
+    _objects.emplace_back(*_cubeModel, *_woodMaterial, glm::vec3(0.0f, 0.0f, 0.0f));
+    _objects.emplace_back(*_cubeModel, *_wallMaterial, glm::vec3(2.0f, 0.0f, -2.0f));
 
     // Setup Projection
     glm::mat4 projection = _camera.get_projection((float)width, (float)height);
@@ -55,18 +59,15 @@ void Game::render() {
     glClearColor(0.8f, 0.2f, 0.4f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
+    // Global uniforms (view) set once per frame
     _shader->activate();
-
     glm::mat4 view = _camera.get_view();
     _shader->set_uniform_4m("view", view);
 
-    _shader->set_texture_unit("boxTexture", _woodTexture->id, 0);
-    _shader->set_uniform_4m("model", _objects[0].get_world_mat());
-    _objects[0].draw();
-
-    _shader->set_texture_unit("boxTexture", _wallTexture->id, 0);
-    _shader->set_uniform_4m("model", _objects[1].get_world_mat());
-    _objects[1].draw();
+    // Each object handles its own material and model matrix
+    for (const auto& obj : _objects) {
+        obj.draw();
+    }
 }
 
 void Game::on_mouse_move(double xpos, double ypos) {

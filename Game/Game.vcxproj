@@ -147,6 +147,7 @@
     <ClInclude Include="src\camera.h" />
     <ClInclude Include="src\file.h" />
     <ClInclude Include="src\game.h" />
+    <ClInclude Include="src\material.h" />
     <ClInclude Include="src\model.h" />
     <ClInclude Include="src\object.h" />
     <ClInclude Include="src\shader.h" />

@@ -11,6 +11,7 @@
 #include "texture.h"
 #include "model.h"
 #include "object.h"
+#include "material.h"
 
 class App;
 
@@ -38,5 +39,9 @@ private:
     std::unique_ptr<Texture> _woodTexture;
     std::unique_ptr<Texture> _wallTexture;
     std::unique_ptr<Model> _cubeModel;
+
+    std::unique_ptr<Material> _woodMaterial;
+    std::unique_ptr<Material> _wallMaterial;
+
     std::vector<Object> _objects;
 };
