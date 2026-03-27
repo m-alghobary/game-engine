@@ -10,6 +10,7 @@
 #include "texture.h"
 #include "model.h"
 #include "camera.h"
+#include "object.h"
 
 #define WIDTH 1280
 #define HEIGHT 720 
@@ -110,7 +111,9 @@ int main() {
     Texture wall("resources/images/wall.jpg", GL_REPEAT, GL_LINEAR);
 
     Model cube("resources/models/cube.mdl");
-    cube.bind();
+
+    Object cube1(cube, &wood);
+    Object cube2(cube, &wall, glm::uvec3(1.0f));
 
     glm::mat4 projection = camera.get_projection(WIDTH, HEIGHT);
     shader.set_uniform_4m("projection", projection);
@@ -127,24 +130,18 @@ int main() {
         glClearColor(0.8f, 0.2f, 0.4f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
+        shader.activate();
+
         glm::mat4 view = camera.get_view();
         shader.set_uniform_4m("view", view);
 
-        glBindVertexArray(cube.va);
+        shader.set_texture_unit("boxTexture", wood.id, 0);
+        shader.set_uniform_4m("model", cube1.get_world_mat());
+        cube1.draw();
 
-        wood.bind_to_shader(&shader, "boxTexture", 0);
-        glm::mat4 model = glm::mat4(1.0f);
-        glm::vec3 pos1 = glm::vec3(1.0f, 0.0f, 0.0f);
-        model = glm::translate(model, pos1);
-        shader.set_uniform_4m("model", model);
-        glDrawArrays(GL_TRIANGLES, 0, 36);
-
-        wall.bind_to_shader(&shader, "boxTexture", 0);
-        model = glm::mat4(1.0f);
-        glm::vec3 pos2 = glm::vec3(-1.0f, 0.0f, 0.0f);
-        model = glm::translate(model, pos2);
-        shader.set_uniform_4m("model", model);
-        glDrawArrays(GL_TRIANGLES, 0, 36);
+        shader.set_texture_unit("boxTexture", wall.id, 0);
+        shader.set_uniform_4m("model", cube2.get_world_mat());
+        cube2.draw();
 
         glfwSwapBuffers(window);
         glfwPollEvents();

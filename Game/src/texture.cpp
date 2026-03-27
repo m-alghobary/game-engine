@@ -37,13 +37,6 @@ Texture::~Texture()
     glDeleteTextures(1, &this->id);
 }
 
-void Texture::bind_to_shader(Shader* shader, const char* name, GLuint unit)
-{
-    shader->set_uniform_1i(name, unit);
-    glActiveTexture(GL_TEXTURE0 + unit);
-    glBindTexture(GL_TEXTURE_2D, this->id);
-}
-
 unsigned char* Texture::load_image(const char* filePath)
 {
     int width, height, channels;

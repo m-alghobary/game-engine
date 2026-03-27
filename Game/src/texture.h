@@ -9,8 +9,6 @@ public:
 	Texture(const char* filePath, GLenum wrap, GLenum filter);
 	~Texture();
 
-	void bind_to_shader(Shader* shader, const char* name, GLuint unit);
-
 	GLuint id = 0;
 	GLuint width = 0;
 	GLuint height = 0;

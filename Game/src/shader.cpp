@@ -58,6 +58,15 @@ void Shader::set_uniform_4m(std::string name, glm::mat4 mat)
 	glUniformMatrix4fv(location, 1, GL_FALSE, &mat[0][0]);
 }
 
+void Shader::set_texture_unit(std::string name, GLuint texture, GLuint unit)
+{
+	if (!this->_is_active) activate();
+
+	this->set_uniform_1i(name, unit);
+	glActiveTexture(GL_TEXTURE0 + unit);
+	glBindTexture(GL_TEXTURE_2D, texture);
+}
+
 GLuint Shader::create_program(const char* vtFilePath, const char* fgFilePath)
 {
 	GLuint vtShader = compile_shader(vtFilePath, GL_VERTEX_SHADER);

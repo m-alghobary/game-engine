@@ -17,6 +17,8 @@ public:
 	void set_uniform_2f(std::string name, float value1, float value2);
 	void set_uniform_4m(std::string name, glm::mat4 mat);
 
+	void set_texture_unit(std::string name, GLuint texture, GLuint unit);
+
 	GLuint id;
 private:
 	GLuint create_program(const char* vtFilePath, const char* fgFilePath);

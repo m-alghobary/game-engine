@@ -135,6 +135,7 @@
     <ClCompile Include="src\main.cpp" />
     <ClCompile Include="src\glad.c" />
     <ClCompile Include="src\model.cpp" />
+    <ClCompile Include="src\object.cpp" />
     <ClCompile Include="src\shader.cpp" />
     <ClCompile Include="src\texture.cpp" />
   </ItemGroup>
@@ -143,6 +144,7 @@
     <ClInclude Include="src\camera.h" />
     <ClInclude Include="src\file.h" />
     <ClInclude Include="src\model.h" />
+    <ClInclude Include="src\object.h" />
     <ClInclude Include="src\shader.h" />
     <ClInclude Include="src\texture.h" />
   </ItemGroup>
