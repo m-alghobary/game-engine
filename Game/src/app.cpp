@@ -1,0 +1,75 @@
+#include "app.h"
+#include <iostream>
+
+App::App(int width, int height, const char* title)
+    : _width(width), _height(height), _title(title) {
+}
+
+App::~App() {
+    glfwTerminate();
+}
+
+bool App::init() {
+    if (!glfwInit()) {
+        std::cerr << "Failed to init GLFW\n";
+        return false;
+    }
+
+    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
+    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 5);
+    glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+
+    _window = glfwCreateWindow(_width, _height, _title, NULL, NULL);
+    if (!_window) {
+        glfwTerminate();
+        return false;
+    }
+
+    glfwMakeContextCurrent(_window);
+    glfwSetWindowUserPointer(_window, this);
+
+    glfwSetFramebufferSizeCallback(_window, resize_callback_static);
+    glfwSetCursorPosCallback(_window, mouse_callback_static);
+    glfwSetInputMode(_window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+
+    if (!gladLoadGL()) {
+        std::cerr << "Failed to init GLAD\n";
+        return false;
+    }
+
+    glEnable(GL_DEPTH_TEST);
+    return true;
+}
+
+void App::run(std::unique_ptr<Game> game) {
+    _game = std::move(game);
+    if (!_game || !_game->init(_window)) return;
+
+    float lastFrame = 0.0f;
+    while (!glfwWindowShouldClose(_window)) {
+        float currentFrame = static_cast<float>(glfwGetTime());
+        float deltaTime = currentFrame - lastFrame;
+        lastFrame = currentFrame;
+
+        _game->process_inputs(_window, deltaTime);
+        _game->update(deltaTime);
+        _game->render();
+
+        glfwSwapBuffers(_window);
+        glfwPollEvents();
+    }
+}
+
+void App::mouse_callback_static(GLFWwindow* window, double xpos, double ypos) {
+    App* app = static_cast<App*>(glfwGetWindowUserPointer(window));
+    if (app && app->_game) {
+        app->_game->on_mouse_move(xpos, ypos);
+    }
+}
+
+void App::resize_callback_static(GLFWwindow* window, int width, int height) {
+    App* app = static_cast<App*>(glfwGetWindowUserPointer(window));
+    if (app && app->_game) {
+        app->_game->on_resize(width, height);
+    }
+}

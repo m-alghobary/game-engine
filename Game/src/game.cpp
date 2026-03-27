@@ -1,0 +1,94 @@
+#include "game.h"
+#include <iostream>
+
+Game::Game()
+    : _camera(glm::vec3(0.0f, 0.0f, 5.0f), glm::vec3(0.0f, 0.0f, -1.0f)) {
+}
+
+Game::~Game() {}
+
+bool Game::init(GLFWwindow* window) {
+    int width, height;
+    glfwGetFramebufferSize(window, &width, &height);
+    _lastX = width / 2.0f;
+    _lastY = height / 2.0f;
+
+    // Load Resources
+    _shader = std::make_unique<Shader>("shaders/vertex.glsl", "shaders/fragment.glsl");
+    _woodTexture = std::make_unique<Texture>("resources/images/container.jpg", GL_REPEAT, GL_LINEAR);
+    _wallTexture = std::make_unique<Texture>("resources/images/wall.jpg", GL_REPEAT, GL_LINEAR);
+    _cubeModel = std::make_unique<Model>("resources/models/cube.mdl");
+
+    // Create Objects
+    _objects.emplace_back(*_cubeModel, _woodTexture.get(), glm::vec3(0.0f, 0.0f, 0.0f));
+    _objects.emplace_back(*_cubeModel, _wallTexture.get(), glm::vec3(2.0f, 0.0f, -2.0f));
+
+    // Setup Projection
+    glm::mat4 projection = _camera.get_projection((float)width, (float)height);
+    _shader->set_uniform_4m("projection", projection);
+
+    return true;
+}
+
+void Game::process_inputs(GLFWwindow* window, float dt) {
+    if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)
+        glfwSetWindowShouldClose(window, true);
+
+    if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS)
+        _camera.move(CAM_FORWARD, dt);
+    if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS)
+        _camera.move(CAM_BACKWARD, dt);
+    if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS)
+        _camera.move(CAM_LEFT, dt);
+    if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS)
+        _camera.move(CAM_RIGHT, dt);
+}
+
+void Game::update(float dt) {
+}
+
+void Game::render() {
+    glClearColor(0.8f, 0.2f, 0.4f, 1.0f);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+    _shader->activate();
+
+    glm::mat4 view = _camera.get_view();
+    _shader->set_uniform_4m("view", view);
+
+    _shader->set_texture_unit("boxTexture", _woodTexture->id, 0);
+    _shader->set_uniform_4m("model", _objects[0].get_world_mat());
+    _objects[0].draw();
+
+    _shader->set_texture_unit("boxTexture", _wallTexture->id, 0);
+    _shader->set_uniform_4m("model", _objects[1].get_world_mat());
+    _objects[1].draw();
+}
+
+void Game::on_mouse_move(double xpos, double ypos) {
+    float x = static_cast<float>(xpos);
+    float y = static_cast<float>(ypos);
+
+    if (_firstMouseMove) {
+        _lastX = x;
+        _lastY = y;
+        _firstMouseMove = false;
+    }
+
+    float xOffset = x - _lastX;
+    float yOffset = _lastY - y;
+
+    _lastX = x;
+    _lastY = y;
+
+    _camera.look_at(xOffset * _sensitivity, yOffset * _sensitivity);
+}
+
+void Game::on_resize(int width, int height) {
+    glViewport(0, 0, width, height);
+    if (_shader) {
+        glm::mat4 projection = _camera.get_projection((float)width, (float)height);
+        _shader->activate();
+        _shader->set_uniform_4m("projection", projection);
+    }
+}

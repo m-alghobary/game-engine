@@ -1,0 +1,40 @@
+#pragma once
+
+#include <glad/glad.h>
+#include <GLFW/glfw3.h>
+#include <glm/glm.hpp>
+#include <memory>
+#include <vector>
+
+#include "camera.h"
+#include "shader.h"
+#include "texture.h"
+#include "model.h"
+#include "object.h"
+
+class Game {
+public:
+    Game();
+    ~Game();
+
+    bool init(GLFWwindow* window);
+    void process_inputs(GLFWwindow* window, float dt);
+    void update(float dt);
+    void render();
+
+    void on_mouse_move(double xpos, double ypos);
+    void on_resize(int width, int height);
+
+private:
+    Camera _camera;
+    float _lastX = 0;
+    float _lastY = 0;
+    bool _firstMouseMove = true;
+    float _sensitivity = 0.05f;
+
+    std::unique_ptr<Shader> _shader;
+    std::unique_ptr<Texture> _woodTexture;
+    std::unique_ptr<Texture> _wallTexture;
+    std::unique_ptr<Model> _cubeModel;
+    std::vector<Object> _objects;
+};

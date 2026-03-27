@@ -4,6 +4,7 @@
 #include <glm/glm.hpp>
 #include <optional>
 #include <unordered_map>
+#include <string>
 
 class Shader
 {
