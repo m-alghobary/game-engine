@@ -23,6 +23,12 @@ glm::mat4 Camera::get_projection(float width, float height) const
 void Camera::move(CamMovementDir dir, float dt)
 {
 	float step = SPEED * dt;
+	if (dir == CAM_UP)
+		this->_position += this->_up * step;
+	
+	if (dir == CAM_DOWN)
+		this->_position -= this->_up * step;
+
 	if (dir == CAM_FORWARD)
 		this->_position += this->_forward * step;
 

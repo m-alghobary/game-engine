@@ -17,8 +17,11 @@ bool Game::init(App& app) {
 
     app.disable_cursor();
 
-    // Load Resources
+    // Shaders
     _shader = std::make_unique<Shader>("shaders/vertex.glsl", "shaders/fragment.glsl");
+    _unlitShader = std::make_unique<Shader>("shaders/unlit_vertex.glsl", "shaders/unlit_fragment.glsl");
+    
+    // Resources
     _woodTexture = std::make_unique<Texture>("resources/images/container.jpg", GL_REPEAT, GL_LINEAR);
     _wallTexture = std::make_unique<Texture>("resources/images/wall.jpg", GL_REPEAT, GL_LINEAR);
     _cubeModel = std::make_unique<Model>("resources/models/cube.mdl");
@@ -26,14 +29,23 @@ bool Game::init(App& app) {
     // Create Materials
     _woodMaterial = std::make_unique<Material>(_shader.get(), _woodTexture.get(), glm::vec3(1.0f, 1.0f, 1.0f));
     _wallMaterial = std::make_unique<Material>(_shader.get(), _wallTexture.get(), glm::vec3(0.8f, 0.8f, 1.0f));
+    _lightMaterial = std::make_unique<Material>(_unlitShader.get(), nullptr, glm::vec3(1.0f, 1.0f, 1.0f));
 
     // Create Objects
     _objects.emplace_back(*_cubeModel, *_woodMaterial, glm::vec3(0.0f, 0.0f, 0.0f));
     _objects.emplace_back(*_cubeModel, *_wallMaterial, glm::vec3(2.0f, 0.0f, -2.0f));
 
+    // Light Box (a small white cube)
+    _lightBox = std::make_unique<Object>(*_cubeModel, *_lightMaterial, _lightPos, glm::vec3(0.2f));
+
     // Setup Projection
     glm::mat4 projection = _camera.get_projection((float)width, (float)height);
+    
+    _shader->activate();
     _shader->set_uniform_4m("projection", projection);
+    
+    _unlitShader->activate();
+    _unlitShader->set_uniform_4m("projection", projection);
 
     return true;
 }
@@ -42,6 +54,10 @@ void Game::process_inputs(GLFWwindow* window, float dt) {
     if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)
         glfwSetWindowShouldClose(window, true);
 
+    if (glfwGetKey(window, GLFW_KEY_E) == GLFW_PRESS)
+        _camera.move(CAM_UP, dt);
+    if (glfwGetKey(window, GLFW_KEY_Q) == GLFW_PRESS)
+        _camera.move(CAM_DOWN, dt);
     if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS)
         _camera.move(CAM_FORWARD, dt);
     if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS)
@@ -53,26 +69,32 @@ void Game::process_inputs(GLFWwindow* window, float dt) {
 }
 
 void Game::update(float dt) {
+    // Optionally: Make the light rotate
+    // _lightPos.x = sin(glfwGetTime()) * 2.0f;
+    // _lightPos.z = cos(glfwGetTime()) * 2.0f;
+    // _lightBox->set_position(_lightPos);
 }
 
 void Game::render() {
     glClearColor(0.1f, 0.1f, 0.15f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-    // Global uniforms (view) set once per frame
-    _shader->activate();
-    
-    // Set Lighting
-    _shader->set_uniform_3f("uLightPos", 2.0f, 4.0f, 5.0f);
-    _shader->set_uniform_3f("uLightColor", 1.0f, 1.0f, 1.0f);
-
     glm::mat4 view = _camera.get_view();
+
+    // 1. Draw scene objects with lighting
+    _shader->activate();
+    _shader->set_uniform_3f("uLightPos", _lightPos.x, _lightPos.y, _lightPos.z);
+    _shader->set_uniform_3f("uLightColor", 1.0f, 1.0f, 1.0f);
     _shader->set_uniform_4m("view", view);
 
-    // Each object handles its own material and model matrix
     for (const auto& obj : _objects) {
         obj.draw();
     }
+
+    // 2. Draw the light source itself (Unlit)
+    _unlitShader->activate();
+    _unlitShader->set_uniform_4m("view", view);
+    _lightBox->draw();
 }
 
 void Game::on_mouse_move(double xpos, double ypos) {
@@ -95,9 +117,14 @@ void Game::on_mouse_move(double xpos, double ypos) {
 }
 
 void Game::on_resize(int width, int height) {
+    glm::mat4 projection = _camera.get_projection((float)width, (float)height);
+    
     if (_shader) {
-        glm::mat4 projection = _camera.get_projection((float)width, (float)height);
         _shader->activate();
         _shader->set_uniform_4m("projection", projection);
+    }
+    if (_unlitShader) {
+        _unlitShader->activate();
+        _unlitShader->set_uniform_4m("projection", projection);
     }
 }

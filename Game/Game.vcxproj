@@ -155,6 +155,8 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="shaders\fragment.glsl" />
+    <None Include="shaders\unlit_fragment.glsl" />
+    <None Include="shaders\unlit_vertex.glsl" />
     <None Include="shaders\vertex.glsl" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

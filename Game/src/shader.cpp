@@ -30,40 +30,50 @@ void Shader::set_uniform_1i(const std::string& name, int value)
 {
 	if (!this->_is_active) activate();
 
-	GLuint location = this->_uniforms.at(name);
-	glUniform1i(location, value);
+	auto it = this->_uniforms.find(name);
+	if (it != this->_uniforms.end()) {
+		glUniform1i(it->second, value);
+	}
 }
 
 void Shader::set_uniform_1f(const std::string& name, float value)
 {
 	if (!this->_is_active) activate();
 
-	GLuint location = this->_uniforms.at(name);
-	glUniform1f(location, value);
+	auto it = this->_uniforms.find(name);
+	if (it != this->_uniforms.end()) {
+		glUniform1f(it->second, value);
+	}
 }
 
 void Shader::set_uniform_2f(const std::string& name, float value1, float value2)
 {
 	if (!this->_is_active) activate();
 
-	GLuint location = this->_uniforms.at(name);
-	glUniform2f(location, value1, value2);
+	auto it = this->_uniforms.find(name);
+	if (it != this->_uniforms.end()) {
+		glUniform2f(it->second, value1, value2);
+	}
 }
 
 void Shader::set_uniform_3f(const std::string& name, float value1, float value2, float value3)
 {
 	if (!this->_is_active) activate();
 
-	GLuint location = this->_uniforms.at(name);
-	glUniform3f(location, value1, value2, value3);
+	auto it = this->_uniforms.find(name);
+	if (it != this->_uniforms.end()) {
+		glUniform3f(it->second, value1, value2, value3);
+	}
 }
 
 void Shader::set_uniform_4m(const std::string& name, glm::mat4 mat)
 {
 	if (!this->_is_active) activate();
 
-	GLuint location = this->_uniforms.at(name);
-	glUniformMatrix4fv(location, 1, GL_FALSE, &mat[0][0]);
+	auto it = this->_uniforms.find(name);
+	if (it != this->_uniforms.end()) {
+		glUniformMatrix4fv(it->second, 1, GL_FALSE, &mat[0][0]);
+	}
 }
 
 void Shader::set_texture_unit(const std::string& name, GLuint texture, GLuint unit)
