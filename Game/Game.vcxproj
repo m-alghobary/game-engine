@@ -138,6 +138,7 @@
     <ClCompile Include="src\glad.c" />
     <ClCompile Include="src\model.cpp" />
     <ClCompile Include="src\object.cpp" />
+    <ClCompile Include="src\resource_manager.cpp" />
     <ClCompile Include="src\shader.cpp" />
     <ClCompile Include="src\texture.cpp" />
   </ItemGroup>
@@ -150,6 +151,7 @@
     <ClInclude Include="src\material.h" />
     <ClInclude Include="src\model.h" />
     <ClInclude Include="src\object.h" />
+    <ClInclude Include="src\resource_manager.h" />
     <ClInclude Include="src\shader.h" />
     <ClInclude Include="src\texture.h" />
   </ItemGroup>

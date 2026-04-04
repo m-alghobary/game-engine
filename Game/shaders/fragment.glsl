@@ -8,7 +8,6 @@ in vec3 FragPos;
 uniform sampler2D uTexture;
 uniform bool uHasTexture;
 uniform vec3 uColor;
-uniform vec2 uvScale;
 
 // Lighting uniforms
 uniform vec3 uLightPos;
@@ -39,6 +38,6 @@ void main() {
     // Combined result
     vec3 lighting = (ambient + diffuse + specular);
     
-    vec4 texColor = uHasTexture ? texture(uTexture, TexCoord * uvScale) : vec4(1.0);
+    vec4 texColor = uHasTexture ? texture(uTexture, TexCoord) : vec4(1.0);
     FragColor = vec4(lighting * uColor * texColor.rgb, texColor.a);
 }

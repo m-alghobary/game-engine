@@ -7,11 +7,9 @@
 #include <vector>
 
 #include "camera.h"
-#include "shader.h"
-#include "texture.h"
-#include "model.h"
 #include "object.h"
 #include "material.h"
+#include "resource_manager.h"
 
 class App;
 
@@ -35,22 +33,16 @@ private:
     bool _firstMouseMove = true;
     float _sensitivity = 0.05f;
 
-    std::unique_ptr<Shader> _shader;
-    std::unique_ptr<Shader> _unlitShader;
-
-    std::unique_ptr<Texture> _woodTexture;
-    std::unique_ptr<Texture> _wallTexture;
-    std::unique_ptr<Texture> _grassTexture;
-    
-    std::unique_ptr<Model> _cubeModel;
-
+    // Materials (Unique to this game instance)
     std::unique_ptr<Material> _woodMaterial;
     std::unique_ptr<Material> _wallMaterial;
-    std::unique_ptr<Material> _lightMaterial;
     std::unique_ptr<Material> _grassMaterial;
+    std::unique_ptr<Material> _lightMaterial;
 
-    glm::vec3 _lightPos = glm::vec3(5.0f, 3.0f, 3.0f);
+    // Objects
+    std::vector<Object> _objects;
     std::unique_ptr<Object> _lightBox;
 
-    std::vector<Object> _objects;
+    // Scene Data
+    glm::vec3 _lightPos = glm::vec3(1.2f, 1.0f, 2.0f);
 };

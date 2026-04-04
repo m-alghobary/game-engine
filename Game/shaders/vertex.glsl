@@ -5,20 +5,19 @@ layout (location = 2) in vec3 aNormal;
 
 out vec2 TexCoord;
 out vec3 Normal;
-out vec3 FragPos; // World-space position of the fragment
+out vec3 FragPos;
 
 uniform mat4 model;
 uniform mat4 view;
 uniform mat4 projection;
+uniform vec2 uvScale;
 
 void main() {
-    // Calculate world position for lighting
     FragPos = vec3(model * vec4(aPos, 1.0));
     
-    // Pass texture coordinates
-    TexCoord = aTexCoord;
+    // Scale the texture coordinates
+    TexCoord = aTexCoord * uvScale;
     
-    // Calculate normal matrix (transpose of inverse) to handle non-uniform scaling
     Normal = mat3(transpose(inverse(model))) * aNormal;
 
     gl_Position = projection * view * vec4(FragPos, 1.0);
