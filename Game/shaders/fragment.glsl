@@ -9,6 +9,7 @@ out vec4 FragColor;
 uniform sampler2D uTexture;
 uniform bool uHasTexture;
 uniform vec3 uColor;
+uniform vec2 uvScale;
 
 // Lighting uniforms
 uniform vec3 uLightPos;
@@ -32,7 +33,7 @@ void main() {
     // Base color (Texture or Solid Color)
     vec4 baseColor = vec4(uColor, 1.0);
     if (uHasTexture) {
-        baseColor *= texture(uTexture, TexCoord);
+        baseColor *= texture(uTexture, TexCoord * uvScale);
     }
 
     FragColor = vec4(lighting * baseColor.rgb, baseColor.a);

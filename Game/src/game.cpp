@@ -4,7 +4,7 @@
 #include "app.h"
 
 Game::Game()
-    : _camera(glm::vec3(0.0f, 0.0f, 5.0f), glm::vec3(0.0f, 0.0f, -1.0f)) {
+    : _camera(glm::vec3(0.0f, 2.5, 10.0f), glm::vec3(0.0f, 0.0f, -1.0f)) {
 }
 
 Game::~Game() {}
@@ -24,16 +24,19 @@ bool Game::init(App& app) {
     // Resources
     _woodTexture = std::make_unique<Texture>("resources/images/container.jpg", GL_REPEAT, GL_LINEAR);
     _wallTexture = std::make_unique<Texture>("resources/images/wall.jpg", GL_REPEAT, GL_LINEAR);
+    _grassTexture = std::make_unique<Texture>("resources/images/grass.jpg", GL_REPEAT, GL_LINEAR, glm::vec2(8.0));
     _cubeModel = std::make_unique<Model>("resources/models/cube.mdl");
 
     // Create Materials
-    _woodMaterial = std::make_unique<Material>(_shader.get(), _woodTexture.get(), glm::vec3(1.0f, 1.0f, 1.0f));
+    _woodMaterial = std::make_unique<Material>(_shader.get(), _woodTexture.get());
     _wallMaterial = std::make_unique<Material>(_shader.get(), _wallTexture.get(), glm::vec3(0.8f, 0.8f, 1.0f));
-    _lightMaterial = std::make_unique<Material>(_unlitShader.get(), nullptr, glm::vec3(1.0f, 1.0f, 1.0f));
+    _grassMaterial = std::make_unique<Material>(_shader.get(), _grassTexture.get());
+    _lightMaterial = std::make_unique<Material>(_unlitShader.get(), nullptr, glm::vec3(255.0f / 255.0f, 223.0f / 255.0f, 34.0f / 255.0f));
 
     // Create Objects
     _objects.emplace_back(*_cubeModel, *_woodMaterial, glm::vec3(0.0f, 0.0f, 0.0f));
     _objects.emplace_back(*_cubeModel, *_wallMaterial, glm::vec3(2.0f, 0.0f, -2.0f));
+    _objects.emplace_back(*_cubeModel, *_grassMaterial, glm::vec3(0.0f, -0.7f, 0.0f), glm::vec3(40.0, 0.01, 40.0));
 
     // Light Box (a small white cube)
     _lightBox = std::make_unique<Object>(*_cubeModel, *_lightMaterial, _lightPos, glm::vec3(0.2f));
@@ -76,7 +79,7 @@ void Game::update(float dt) {
 }
 
 void Game::render() {
-    glClearColor(0.1f, 0.1f, 0.15f, 1.0f);
+    glClearColor(125.0f / 255.0f, 207.0f / 255.0f, 231.0f / 255.0f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
     glm::mat4 view = _camera.get_view();

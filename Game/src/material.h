@@ -18,6 +18,7 @@ public:
         if (texture) {
             shader->set_uniform_1i("uHasTexture", 1);
             shader->set_texture_unit("uTexture", texture->id, 0);
+            shader->set_uniform_2f("uvScale", texture->scale.x, texture->scale.y);
         } else {
             shader->set_uniform_1i("uHasTexture", 0);
         }

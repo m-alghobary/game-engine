@@ -4,7 +4,8 @@
 #define STB_IMAGE_IMPLEMENTATION
 #include <stb_image.h>
 
-Texture::Texture(const char* filePath, GLenum wrap, GLenum filter)
+Texture::Texture(const char* filePath, GLenum wrap, GLenum filter, glm::vec2 scale)
+    : scale(scale)
 {
     stbi_set_flip_vertically_on_load(true);
     unsigned char* bytes = load_image(filePath);
@@ -20,7 +21,7 @@ Texture::Texture(const char* filePath, GLenum wrap, GLenum filter)
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, wrap);
 
     // set texture filtering parameters
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, filter);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, filter);
 
     // load image data into the texture.

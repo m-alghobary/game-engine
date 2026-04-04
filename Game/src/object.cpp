@@ -1,7 +1,7 @@
 #include "object.h"
 
-Object::Object(Model& mesh, Material& material, glm::vec3 position, glm::vec3 scale)
-	: _mesh(mesh), _material(material), _position(position), _scale(scale)
+Object::Object(Model& mesh, Material& material, glm::vec3 position, glm::vec3 size)
+	: _mesh(mesh), _material(material), _position(position), _size(size)
 {
 	_mesh.bind();
 }
@@ -10,7 +10,7 @@ glm::mat4 Object::get_world_mat() const
 {
 	glm::mat4 model = glm::mat4(1.0f);
 	model = glm::translate(model, this->_position);
-	model = glm::scale(model, this->_scale);
+	model = glm::scale(model, this->_size);
 	return model;
 }
 
