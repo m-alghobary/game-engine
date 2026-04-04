@@ -21,6 +21,7 @@ public:
     int get_height() const { return _height; }
     int get_fps() const { return _fps; }
     void set_target_fps(int fps) { _targetFps = fps; }
+    void show_fps() { _showFps = true; }
     GLFWwindow* get_native_window() const { return _window; }
 
 private:
@@ -30,9 +31,12 @@ private:
     GLFWwindow* _window = nullptr;
     int _width;
     int _height;
-    int _fps = 0;
-    int _targetFps = 0; // 0 means unlimited
     const char* _title;
+    
+    // 0 means unlimited
+    int _targetFps = 0; 
+    int _fps = 0;
+    bool _showFps = false;
     
     std::unique_ptr<Game> _game;
 };

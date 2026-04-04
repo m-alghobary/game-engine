@@ -6,6 +6,7 @@ int main() {
     
     if (app.init()) {
         app.set_target_fps(60);
+        app.show_fps();
         app.run(std::make_unique<Game>());
     }
 
