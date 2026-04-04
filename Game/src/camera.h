@@ -20,6 +20,7 @@ public:
 
 	glm::mat4 get_view() const;
 	glm::mat4 get_projection(float width, float height) const;
+	glm::vec3 get_position() const { return _position; }
 	void move(CamMovementDir dir, float step);
 	void look_at(float xOffset, float yOffset);
 private:
