@@ -9,6 +9,8 @@
 #include "shader.h"
 #include "file.h"
 
+GLuint Shader::_last_active_id = 0;
+
 Shader::Shader(const char* vtFilePath, const char* fgFilePath)
 {
 	this->id = create_program(vtFilePath, fgFilePath);
@@ -17,18 +19,22 @@ Shader::Shader(const char* vtFilePath, const char* fgFilePath)
 
 Shader::~Shader()
 {
+    if (_last_active_id == this->id) _last_active_id = 0;
 	glDeleteProgram(this->id);
 }
 
 void Shader::activate()
 {
-	glUseProgram(this->id);
+    if (_last_active_id != this->id) {
+	    glUseProgram(this->id);
+        _last_active_id = this->id;
+    }
 	if (!this->_is_active) this->_is_active = true;
 }
 
 void Shader::set_uniform_1i(const std::string& name, int value)
 {
-	if (!this->_is_active) activate();
+	if (_last_active_id != this->id) activate();
 
 	auto it = this->_uniforms.find(name);
 	if (it != this->_uniforms.end()) {
@@ -38,7 +44,7 @@ void Shader::set_uniform_1i(const std::string& name, int value)
 
 void Shader::set_uniform_1f(const std::string& name, float value)
 {
-	if (!this->_is_active) activate();
+	if (_last_active_id != this->id) activate();
 
 	auto it = this->_uniforms.find(name);
 	if (it != this->_uniforms.end()) {
@@ -48,7 +54,7 @@ void Shader::set_uniform_1f(const std::string& name, float value)
 
 void Shader::set_uniform_2f(const std::string& name, float value1, float value2)
 {
-	if (!this->_is_active) activate();
+	if (_last_active_id != this->id) activate();
 
 	auto it = this->_uniforms.find(name);
 	if (it != this->_uniforms.end()) {
@@ -58,7 +64,7 @@ void Shader::set_uniform_2f(const std::string& name, float value1, float value2)
 
 void Shader::set_uniform_3f(const std::string& name, float value1, float value2, float value3)
 {
-	if (!this->_is_active) activate();
+	if (_last_active_id != this->id) activate();
 
 	auto it = this->_uniforms.find(name);
 	if (it != this->_uniforms.end()) {
@@ -66,9 +72,14 @@ void Shader::set_uniform_3f(const std::string& name, float value1, float value2,
 	}
 }
 
-void Shader::set_uniform_4m(const std::string& name, glm::mat4 mat)
+void Shader::set_uniform_3f(const std::string& name, const glm::vec3& value)
 {
-	if (!this->_is_active) activate();
+    this->set_uniform_3f(name, value.x, value.y, value.z);
+}
+
+void Shader::set_uniform_4m(const std::string& name, const glm::mat4& mat)
+{
+	if (_last_active_id != this->id) activate();
 
 	auto it = this->_uniforms.find(name);
 	if (it != this->_uniforms.end()) {
@@ -78,7 +89,7 @@ void Shader::set_uniform_4m(const std::string& name, glm::mat4 mat)
 
 void Shader::set_texture_unit(const std::string& name, GLuint texture, GLuint unit)
 {
-	if (!this->_is_active) activate();
+	if (_last_active_id != this->id) activate();
 
 	this->set_uniform_1i(name, unit);
 	glActiveTexture(GL_TEXTURE0 + unit);

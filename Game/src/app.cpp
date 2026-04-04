@@ -38,12 +38,13 @@ bool App::init() {
     }
 
     glEnable(GL_DEPTH_TEST);
+    glViewport(0, 0, _width, _height);
     return true;
 }
 
 void App::run(std::unique_ptr<Game> game) {
-    _game = std::move(game);
-    if (!_game || !_game->init(*this)) return;
+    this->_game = std::move(game);
+    if (!this->_game || !this->_game->init(*this)) return;
     
     float lastFrame = 0.0f;
     float timer = 0.0f;
@@ -77,13 +78,13 @@ void App::run(std::unique_ptr<Game> game) {
         glfwSwapBuffers(_window);
         glfwPollEvents();
 
-        // Target FPS Enforcer (Limiter)
+        // enforcer target FPS
         if (_targetFps > 0) {
             double targetFrameTime = 1.0 / _targetFps;
             
-            // If the frame was too fast, wait until we hit targetFrameTime
             while (glfwGetTime() < frameStartTime + targetFrameTime) {
-                // We could use sleep here to save CPU, but busy-waiting is more precise for high FPS
+                // We could use sleep here to save CPU, 
+                // but busy-waiting is more precise for high FPS
             }
         }
     }
@@ -106,7 +107,7 @@ void App::resize_callback_static(GLFWwindow* window, int width, int height) {
     if (app) {
         app->_width = width;
         app->_height = height;
-        glViewport(0, 0, width, height);
+        glViewport(0, 0, width / 2, height / 2);
         if (app->_game) {
             app->_game->on_resize(width, height);
         }

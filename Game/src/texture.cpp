@@ -1,13 +1,10 @@
 #include <iostream>
 #include "texture.h"
-
-#define STB_IMAGE_IMPLEMENTATION
 #include <stb_image.h>
 
 Texture::Texture(const char* filePath, GLenum wrap, GLenum filter, glm::vec2 scale)
     : scale(scale)
 {
-    stbi_set_flip_vertically_on_load(true);
     unsigned char* bytes = load_image(filePath);
     if (!bytes) {
         return;

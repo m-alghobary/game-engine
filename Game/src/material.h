@@ -20,7 +20,6 @@ public:
           specular(specular), 
           shininess(shininess) {}
 
-    // Apply the material's properties to the OpenGL state
     void apply() const {
         if (!shader) return;
         

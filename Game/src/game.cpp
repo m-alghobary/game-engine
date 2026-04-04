@@ -20,24 +20,18 @@ bool Game::init(App& app) {
 
 	app.disable_cursor();
 
-	// 1. Resources
 	ResourceManager::load_shader("main", "shaders/vertex.glsl", "shaders/fragment.glsl");
 	ResourceManager::load_shader("unlit", "shaders/unlit_vertex.glsl", "shaders/unlit_fragment.glsl");
     ResourceManager::load_texture("container", "resources/images/container.jpg");
     ResourceManager::load_texture("wall", "resources/images/wall.jpg");
-    ResourceManager::load_texture("grass", "resources/images/grass.jpg", glm::vec2(8.0f));
+    ResourceManager::load_texture("grass", "resources/images/grass.jpg", glm::vec2(32.0f));
 	ResourceManager::load_model("cube", "resources/models/cube.mdl");
 
-    // 2. Scene Data (The Light)
     _mainLight = std::make_unique<PointLight>(
-        glm::vec3(1.2f, 1.0f, 2.0f), // Position
-        glm::vec3(1.0f, 1.0f, 1.0f), // Color
-        0.2f, // Ambient intensity
-        0.5f, // Diffuse intensity
-        1.0f  // Specular intensity (multiplier for material specular)
+        glm::vec3(0.0f, 5.0f, 0.0f),
+        glm::vec3(1.0f, 1.0f, 1.0f)
     );
 
-	// 3. Materials
 	_woodMaterial = std::make_unique<Material>(
         ResourceManager::get_shader("main"), ResourceManager::get_texture("container"), 
         glm::vec3(1.0f), 1.0f, 1.0f, 0.5f, 32.0f
@@ -58,7 +52,6 @@ bool Game::init(App& app) {
         _mainLight->color
     );
 
-	// 4. Objects
     Model* cube = ResourceManager::get_model("cube");
 	_objects.emplace_back(*cube, *_woodMaterial, glm::vec3(0.0f, 0.0f, 0.0f));
 	_objects.emplace_back(*cube, *_wallMaterial, glm::vec3(2.0f, 0.0f, -2.0f));
@@ -66,7 +59,7 @@ bool Game::init(App& app) {
 
 	_lightBox = std::make_unique<Object>(*cube, *_lightMaterial, _mainLight->position, glm::vec3(0.2f));
 
-	// 5. Global Setup
+	// pass projection
 	glm::mat4 projection = _camera.get_projection((float)width, (float)height);
 	ResourceManager::get_shader("main")->set_uniform_4m("projection", projection);
 	ResourceManager::get_shader("unlit")->set_uniform_4m("projection", projection);
@@ -109,15 +102,14 @@ void Game::render() {
 
 	mainShader->activate();
     
-    // Set Global Light Properties
-	mainShader->set_uniform_3f("uLightPos", _mainLight->position.x, _mainLight->position.y, _mainLight->position.z);
-	mainShader->set_uniform_3f("uLightColor", _mainLight->color.r, _mainLight->color.g, _mainLight->color.b);
+    // Set global light properties
+	mainShader->set_uniform_3f("uLightPos", _mainLight->position);
+	mainShader->set_uniform_3f("uLightColor", _mainLight->color);
     mainShader->set_uniform_1f("uAmbientIntensity", _mainLight->ambient);
     mainShader->set_uniform_1f("uDiffuseIntensity", _mainLight->diffuse);
     mainShader->set_uniform_1f("uSpecularIntensity", _mainLight->specular);
 
-	glm::vec3 camPos = _camera.get_position();
-	mainShader->set_uniform_3f("uViewPos", camPos.x, camPos.y, camPos.z);
+	mainShader->set_uniform_3f("uViewPos", _camera.get_position());
 	mainShader->set_uniform_4m("view", view);
 
 	for (const auto& obj : _objects) {
