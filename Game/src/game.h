@@ -10,6 +10,7 @@
 #include "object.h"
 #include "material.h"
 #include "resource_manager.h"
+#include "light.h"
 
 class App;
 
@@ -33,7 +34,7 @@ private:
     bool _firstMouseMove = true;
     float _sensitivity = 0.05f;
 
-    // Materials (Unique to this game instance)
+    // Materials
     std::unique_ptr<Material> _woodMaterial;
     std::unique_ptr<Material> _wallMaterial;
     std::unique_ptr<Material> _grassMaterial;
@@ -44,5 +45,5 @@ private:
     std::unique_ptr<Object> _lightBox;
 
     // Scene Data
-    glm::vec3 _lightPos = glm::vec3(1.2f, 1.0f, 2.0f);
+    std::unique_ptr<PointLight> _mainLight;
 };
