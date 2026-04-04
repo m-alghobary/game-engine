@@ -1,5 +1,6 @@
 #include "app.h"
 #include <iostream>
+#include <string>
 
 App::App(int width, int height, const char* title)
     : _width(width), _height(height), _title(title) {
@@ -45,10 +46,26 @@ void App::run(std::unique_ptr<Game> game) {
     if (!_game || !_game->init(*this)) return;
     
     float lastFrame = 0.0f;
+    float timer = 0.0f;
+    int frameCount = 0;
+
     while (!glfwWindowShouldClose(_window)) {
-        float currentFrame = static_cast<float>(glfwGetTime());
+        double frameStartTime = glfwGetTime();
+
+        float currentFrame = static_cast<float>(frameStartTime);
         float deltaTime = currentFrame - lastFrame;
         lastFrame = currentFrame;
+
+        // FPS counter logic
+        timer += deltaTime;
+        frameCount++;
+        if (timer >= 1.0f) {
+            this->_fps = frameCount; // Store FPS in the instance
+            std::string newTitle = std::string(_title) + " - FPS: " + std::to_string(_fps);
+            glfwSetWindowTitle(_window, newTitle.c_str());
+            frameCount = 0;
+            timer -= 1.0f;
+        }
 
         _game->process_inputs(_window, deltaTime);
         _game->update(deltaTime);
@@ -56,6 +73,18 @@ void App::run(std::unique_ptr<Game> game) {
 
         glfwSwapBuffers(_window);
         glfwPollEvents();
+
+        // Target FPS Enforcer (Limiter)
+        if (_targetFps > 0) {
+            double targetFrameTime = 1.0 / _targetFps;
+            double frameEndTime = glfwGetTime();
+            double timeElapsed = frameEndTime - frameStartTime;
+            
+            // If the frame was too fast, wait until we hit targetFrameTime
+            while (glfwGetTime() < frameStartTime + targetFrameTime) {
+                // We could use sleep here to save CPU, but busy-waiting is more precise for high FPS
+            }
+        }
     }
 }
 
