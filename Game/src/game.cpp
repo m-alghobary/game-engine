@@ -72,10 +72,17 @@ void Game::process_inputs(GLFWwindow* window, float dt) {
 }
 
 void Game::update(float dt) {
-	// Make the light rotate
-	_lightPos.x = sin(glfwGetTime()) * 2.0f;
-	_lightPos.z = cos(glfwGetTime()) * 2.0f;
-	_lightBox->set_position(_lightPos);
+    static float angle = 0.0f;
+    angle += 20.0f * dt; // Rotate 20 degrees per second
+
+    if (!_objects.empty()) {
+        _objects[0].set_rotation(glm::vec3(0.0f, angle, angle * 0.5f));
+    }
+
+    // Optionally: Make the light rotate
+     _lightPos.x = sin(glfwGetTime()) * 2.0f;
+     _lightPos.z = cos(glfwGetTime()) * 2.0f;
+     _lightBox->set_position(_lightPos);
 }
 
 void Game::render() {
